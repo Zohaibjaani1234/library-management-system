@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Library System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4f46e5; --primary-hover: #4338ca; --bg-color: #f3f4f6; --surface: #ffffff;
+            --text-main: #1f2937; --text-muted: #6b7280; --border: #e5e7eb;
+        }
+        .dark-mode {
+            --primary: #6366f1; --primary-hover: #818cf8; --bg-color: #111827; --surface: #1f2937;
+            --text-main: #f9fafb; --text-muted: #9ca3af; --border: #374151;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; }
+        .hidden { display: none !important; }
+
+       /* --- Bright Aesthetic Background --- */
+        #loginSection { 
+            width: 100%; 
+            height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            
+            /* Notice the dark linear-gradient is gone! It just uses the image now. */
+            background-image: url('./library-bg.jpg'); 
+            
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+
+        /* --- Transparent Glassmorphism Menu --- */
+        .login-card { 
+            /* Changed from 0.75 to 0.25 for high transparency */
+            background: rgba(255, 255, 255, 0.25); 
+            
+            /* High blur to make the text readable over the bright background */
+            backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px);
+            
+            /* A subtle white border to define the edge of the glass */
+            border: 1px solid rgba(255, 255, 255, 0.4); 
+            
+            padding: 50px 45px; 
+            border-radius: 24px; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2); 
+            width: 100%; 
+            max-width: 440px; 
+            text-align: center; 
+            position: relative; 
+            z-index: 10;
+        }
+        .login-card h2 { color: #1f2937; margin-bottom: 30px; font-weight: 700; font-size: 28px; }
+        
+        .tab-container { background: rgba(0,0,0,0.05); padding: 6px; border-radius: 14px; display: flex; margin-bottom: 35px; border: none; }
+        .tab { flex: 1; padding: 12px; cursor: pointer; font-weight: 600; color: #6b7280; border-radius: 10px; background: transparent; }
+        .tab.active { background: #ffffff; color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+        .input-group { position: relative; margin-bottom: 20px; }
+        .input-group i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 18px; transition: color 0.3s; }
+        .input-group:focus-within i { color: var(--primary); }
+        .login-card input { width: 100%; padding: 16px 15px 16px 50px; border: 2px solid transparent; border-radius: 12px; outline: none; background: rgba(255, 255, 255, 0.9); color: #1f2937; font-size: 15px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+        .login-card input:focus { background: #ffffff; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15); }
+        
+        .btn { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; border: none; padding: 16px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 16px; width: 100%; box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3); }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(79, 70, 229, 0.45); }
+        .btn-small { padding: 8px 16px; font-size: 13px; width: auto; border-radius: 8px; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2); }
+        .btn-small:hover { transform: translateY(-2px); }
+        .btn-red { background: linear-gradient(135deg, #f87171 0%, #ef4444 100%); box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3); } 
+        .btn-red:hover { box-shadow: 0 15px 25px rgba(239, 68, 68, 0.45); }
+
+        .link-text { color: var(--primary); cursor: pointer; font-size: 14px; font-weight: 500; margin-top: 20px; display: inline-block; }
+        .link-text:hover { color: var(--primary-hover); text-decoration: underline; }
+
+        /* Dashboard Layout */
+        #mainApp { width: 100%; display: flex; }
+        .sidebar { width: 260px; background: var(--surface); border-right: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0; }
+        .logo { font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 30px; display: flex; align-items: center; gap: 10px; }
+        .nav-item { padding: 12px 15px; border-radius: 8px; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; gap: 15px; margin-bottom: 5px; }
+        .nav-item:hover, .nav-item.active { background: var(--primary); color: white; }
+        .nav-divider { height: 1px; background: var(--border); margin: 15px 0; }
+        
+        .content { flex: 1; padding: 40px; overflow-y: auto; height: 100vh; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        
+        /* --- Live Search Bar Styling --- */
+        .search-container { position: relative; margin-bottom: 20px; }
+        .search-container i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 16px; }
+        .search-input { 
+            width: 100%; 
+            padding: 14px 15px 14px 50px; 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            outline: none; 
+            
+            /* Glassmorphism effect to match your aesthetic */
+            background: rgba(255, 255, 255, 0.4); 
+            backdrop-filter: blur(10px);
+            
+            color: var(--text-main); 
+            font-size: 15px; 
+            transition: all 0.3s ease;
+        }
+        .search-input:focus { 
+            background: rgba(255, 255, 255, 0.8); 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); 
+        }
+        .table-container { background: var(--surface); border-radius: 15px; border: 1px solid var(--border); padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; color: var(--text-muted); border-bottom: 2px solid var(--border); }
+        td { padding: 15px; border-bottom: 1px solid var(--border); }
+        
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        .badge-green { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .badge-red { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-main); font-size: 14px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 15px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-size: 15px; background: var(--bg-color); color: var(--text-main); }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+    </style>
+</head>
+<body>
+
+    <div id="loginSection">
+        <div class="login-card">
+            <h2>Welcome to LMS</h2>
+            <div class="tab-container" id="loginTabs">
+                <div class="tab active" onclick="switchLoginTab('staff')">Staff Portal</div>
+                <div class="tab" onclick="switchLoginTab('member')">Member Portal</div>
+            </div>
+
+            <div id="form-staff">
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" id="staffUser" placeholder="Username"></div>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="staffPass" placeholder="Password"></div>
+                <button class="btn" onclick="loginStaff()">Staff Login</button>
+            </div>
+
+            <div id="form-member" class="hidden">
+                <div class="input-group"><i class="fas fa-id-badge"></i><input type="number" id="memLogId" placeholder="Member ID (e.g. 1)"></div>
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" id="memLogFirst" placeholder="First Name"></div>
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" id="memLogLast" placeholder="Last Name"></div>
+                <button class="btn" onclick="loginMember()">Member Sign In</button>
+                <span class="link-text" onclick="switchLoginTab('register')">New member? Register here</span>
+            </div>
+
+            <div id="form-register" class="hidden">
+                <div class="input-group"><i class="fas fa-id-badge"></i><input type="number" id="memRegId" placeholder="Choose a Member ID"></div>
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" id="memRegFirst" placeholder="First Name"></div>
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" id="memRegLast" placeholder="Last Name"></div>
+                <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="memRegEmail" placeholder="Email Address"></div>
+                <button class="btn" onclick="registerMember()">Register Account</button>
+                <span class="link-text" onclick="switchLoginTab('member')">Back to Sign In</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+       <div class="sidebar">
+    <div class="logo"><i class="fas fa-book-reader"></i> LMS Pro</div>
+    
+    <div class="nav-item member-only hidden" id="nav-mybooks" onclick="switchView('view-mybooks', this)">
+        <i class="fas fa-bookmark"></i> My Borrowed Books
+    </div>
+    <div class="nav-item member-only hidden" onclick="switchView('view-fines', this)">
+        <i class="fas fa-money-bill-wave"></i> My Fines
+    </div>
+    <div class="nav-divider member-only hidden"></div>
+
+    <div class="nav-item active" id="nav-browse" onclick="switchView('view-browse', this)">
+        <i class="fas fa-book"></i> Library Catalog
+    </div>
+    <div class="nav-divider staff-only hidden"></div>
+
+    <div class="nav-item staff-only hidden" onclick="switchView('view-issued', this)">
+        <i class="fas fa-hand-holding"></i> Manage Loans
+    </div>
+
+    <div class="nav-item admin-only hidden" onclick="switchView('view-addbook', this)">
+        <i class="fas fa-plus-circle"></i> Add New Book
+    </div>
+    <div class="nav-item admin-only hidden" onclick="switchView('view-members', this)">
+        <i class="fas fa-users"></i> Member Directory
+    </div>
+    
+    <div style="margin-top: auto;">
+        <div class="nav-item" onclick="logout()" style="color: #ef4444;"><i class="fas fa-sign-out-alt"></i> Logout</div>
+    </div>
+</div>
+
+        <div class="content">
+            <div class="header">
+                <h1 id="pageTitle">Library Catalog</h1>
+                <button class="btn btn-small" onclick="document.body.classList.toggle('dark-mode')"><i class="fas fa-moon"></i> Toggle Theme</button>
+            </div>
+
+            <div id="view-browse" class="view-section">
+                <div class="table-container">
+                    <div class="search-container">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" class="search-input" placeholder="Search books by title, author, or ISBN..." onkeyup="filterBooks()">
+                    </div>
+                    <table id="booksTable">
+                        <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Genre</th><th>ISBN</th><th>Copies</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="view-mybooks" class="view-section hidden member-only">
+                <div class="table-container">
+                    <h2 id="memberHeading" style="margin-bottom: 20px; color: var(--primary);">My Borrowed Books</h2>
+                    <table id="myLoansTable">
+                        <thead><tr><th>Loan ID</th><th>Book Title</th><th>Due Date</th><th>Action</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="view-fines" class="view-section hidden member-only">
+                <div class="table-container">
+                    <h2 style="margin-bottom: 20px; color: var(--primary);">Outstanding Fines</h2>
+                    <table id="myFinesTable">
+                        <thead><tr><th>Fine ID</th><th>Book Title</th><th>Amount ($)</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="view-addbook" class="view-section hidden admin-only">
+                <div class="table-container" style="max-width: 600px;">
+                    <h2 style="margin-bottom: 25px;">Enter Book Details</h2>
+                    <div class="form-group"><label>Book ID</label><input type="number" id="newBookId"></div>
+                    <div class="form-group"><label>Book Title</label><input type="text" id="newBookTitle"></div>
+                    <div class="form-group"><label>Author Name</label><input type="text" id="newBookAuthor" placeholder="e.g. J.K. Rowling"></div>
+
+<div class="form-group">
+    <label>Genre / Category</label>
+    <select id="newBookCategory">
+        <option value="">Select a Genre...</option>
+        </select>
+</div>
+
+<div class="form-group"><label>ISBN (13-Digit Barcode)</label><input type="text" id="newBookIsbn"></div>
+                    <div class="form-group"><label>Total Copies Available</label><input type="number" id="newBookCopies"></div>
+                    <button class="btn" onclick="saveNewBook()" style="margin-top: 10px;">Save to Catalog</button>
+                </div>
+            </div>
+
+            <div id="view-issued" class="view-section hidden staff-only">
+                <div class="table-container">
+                    <h2 style="margin-bottom: 20px;">Active Member Loans</h2>
+                    <table id="issuedTable">
+                        <thead><tr><th>Loan ID</th><th>Book ID</th><th>Member ID</th><th>Due Date</th><th>Action</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="view-members" class="view-section hidden admin-only">
+                <div class="table-container">
+                    <h2 style="margin-bottom: 20px;">Registered Members</h2>
+                    <table id="membersTable">
+                        <thead><tr><th>ID</th><th>First Name</th><th>Last Name</th><th>Email</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = null; // 'admin', 'librarian', or 'member'
+        let activeMemberId = null; 
+        let activeMemberName = ""; // Used to store the member's full name
+
+        // --- LOGIN LOGIC ---
+        function switchLoginTab(tab) {
+            document.getElementById('form-staff').classList.add('hidden');
+            document.getElementById('form-member').classList.add('hidden');
+            document.getElementById('form-register').classList.add('hidden');
+            document.getElementById('loginTabs').style.display = (tab === 'register') ? 'none' : 'flex';
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            if(tab === 'staff') { document.getElementById('form-staff').classList.remove('hidden'); document.querySelectorAll('.tab')[0].classList.add('active'); }
+            if(tab === 'member') { document.getElementById('form-member').classList.remove('hidden'); document.querySelectorAll('.tab')[1].classList.add('active'); }
+            if(tab === 'register') { document.getElementById('form-register').classList.remove('hidden'); }
+        }
+
+        async function loginStaff() {
+            const u = document.getElementById('staffUser').value; const p = document.getElementById('staffPass').value;
+            const res = await fetch('http://localhost:3000/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({username: u, password: p}) });
+            const data = await res.json();
+            if (data.success) { 
+                // Determine if Admin (Role 1) or Librarian (Role 2)
+                currentRole = data.role === 1 ? 'admin' : 'librarian'; 
+                setupUI(); 
+            } else alert('Invalid Staff Credentials');
+        }
+
+        async function loginMember() {
+            const id = document.getElementById('memLogId').value; 
+            const fname = document.getElementById('memLogFirst').value; 
+            const lname = document.getElementById('memLogLast').value;
+            const res = await fetch('http://localhost:3000/api/member/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, fname, lname}) });
+            const data = await res.json();
+            if (data.success) { 
+                currentRole = 'member'; 
+                activeMemberId = data.memberId; 
+                activeMemberName = fname + " " + lname; // Save the name!
+                setupUI(); 
+            } else alert('Member not found. Check your details or Register.');
+        }
+
+        async function registerMember() {
+            const payload = { id: document.getElementById('memRegId').value, fname: document.getElementById('memRegFirst').value, lname: document.getElementById('memRegLast').value, email: document.getElementById('memRegEmail').value };
+            const res = await fetch('http://localhost:3000/api/member/register', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+            if (res.ok) { alert('Registration Successful! You can now sign in.'); switchLoginTab('member'); }
+            else alert('Error registering. ID or Email might already be taken.');
+        }
+
+        // --- UI ACCESS CONTROL ---
+       function setupUI() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            // Hide all restricted classes first
+            document.querySelectorAll('.admin-only, .staff-only, .member-only').forEach(e => e.classList.add('hidden'));
+
+            if (currentRole === 'admin') {
+                document.querySelectorAll('.admin-only').forEach(e => e.classList.remove('hidden'));
+                document.querySelectorAll('.staff-only').forEach(e => e.classList.remove('hidden'));
+                switchView('view-browse', document.getElementById('nav-browse'));
+                
+                // 🚀 THIS IS THE MISSING PIECE: Fetch the genres for the dropdown!
+                loadCategories(); 
+                
+            } 
+            else if (currentRole === 'librarian') {
+                document.querySelectorAll('.staff-only').forEach(e => e.classList.remove('hidden'));
+                switchView('view-browse', document.getElementById('nav-browse'));
+            } 
+            else if (currentRole === 'member') {
+                document.querySelectorAll('.member-only').forEach(e => e.classList.remove('hidden'));
+                document.getElementById('memberHeading').innerText = `Books Currently Borrowed by ${activeMemberName} (ID: ${activeMemberId})`;
+                switchView('view-mybooks', document.getElementById('nav-mybooks'));
+            }
+        }
+
+        function logout() { location.reload(); }
+
+        function switchView(viewId, element) {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            if(element) element.classList.add('active');
+            document.querySelectorAll('.view-section').forEach(view => view.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+
+           const titleMap = { 'view-browse': 'Library Catalog', 'view-mybooks': 'Member Dashboard', 'view-fines': 'Billing & Payments', 'view-addbook': 'Add Book', 'view-issued': 'Loan Management', 'view-members': 'Directory' };
+            document.getElementById('pageTitle').innerText = titleMap[viewId];
+           
+            if (viewId === 'view-browse') loadBooks();
+            if (viewId === 'view-mybooks') loadMyBooks();
+            if (viewId === 'view-fines') loadMyFines();
+            if (viewId === 'view-issued') loadManageLoans(); // Use custom function for staff loans
+            if (viewId === 'view-members') loadMembers(); // We will create this specific function next
+        }
+        
+        // Load the Member's Fines
+        async function loadMyFines() {
+            const res = await fetch(`http://localhost:3000/api/member/fines/${activeMemberId}`);
+            const fines = await res.json();
+            const tbody = document.querySelector('#myFinesTable tbody'); tbody.innerHTML = '';
+            
+            if(fines.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 20px; color: #10b981; font-weight: 600;">Awesome! You have no unpaid fines. 🎉</td></tr>`;
+                return;
+            }
+            
+            fines.forEach(f => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight: 500;">#${f[0]}</td>
+                        <td>${f[1]}</td>
+                        <td style="color: #ef4444; font-weight: 700;">$${f[2]}</td>
+                        <td><span class="badge badge-red">${f[3]}</span></td>
+                        <td><button class="btn btn-small" onclick="payFine(${f[0]})">Pay Now</button></td>
+                    </tr>`;
+            });
+        }
+
+        // Process the Payment
+        async function payFine(fineId) {
+            // Confirm with the user before charging them
+            if(!confirm("Do you want to proceed with a secure payment for this fine?")) return;
+            
+            const res = await fetch('http://localhost:3000/api/pay-fine', { 
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'}, 
+                body: JSON.stringify({ fine_id: fineId }) 
+            });
+            
+            if(res.ok) {
+                alert("Payment successful! Your account is clear.");
+                loadMyFines(); // Refresh the table to show the fine is gone!
+            } else {
+                alert("Payment processing failed.");
+            }
+        }
+        // --- CORE FUNCTIONS ---
+        async function loadBooks() {
+            const res = await fetch('http://localhost:3000/api/books'); 
+            const books = await res.json();
+            const tbody = document.querySelector('#booksTable tbody'); 
+            tbody.innerHTML = '';
+            
+           books.forEach(b => {
+                // Now b[3] is Category, b[4] is ISBN, b[5] is Copies
+                const available = b[5]; 
+                const status = available > 0 ? `<span class="badge badge-green">In Stock</span>` : `<span class="badge badge-red">Empty</span>`;
+                
+                let action = '';
+                if (currentRole === 'member') {
+                    if (available > 0) {
+                        action = `<button class="btn btn-small" onclick="borrowBook(${b[0]})">Borrow</button>`;
+                    } else {
+                        // NEW: Reserve button if copies are 0!
+                        action = `<button class="btn btn-small" style="background:#f59e0b;" onclick="reserveBook(${b[0]})"><i class="fas fa-clock"></i> Reserve</button>`;
+                    }
+              } else if (currentRole === 'admin') {
+                    // 🚀 FIX: Wrapped the buttons in a flex container with a 'gap' 
+                    // This creates clean, even spacing whether they sit side-by-side or stack!
+                    action = `
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-small" style="background:#10b981; margin:0;" onclick="addStock(${b[0]})"><i class="fas fa-plus"></i> Stock</button>
+                            <button class="btn btn-small btn-red" style="margin:0;" onclick="deleteBook(${b[0]})"><i class="fas fa-trash"></i> Delete</button>
+                        </div>
+                    `;
+                } else {
+                    action = `<span style="color:var(--text-muted); font-size:12px;">Staff Mode</span>`;
+                }
+                
+                // Add the Genre (b[3]) to the table row HTML
+                tbody.innerHTML += `<tr><td>#${b[0]}</td><td>${b[1]}</td><td style="color:var(--text-muted);">${b[2] || 'Unknown'}</td><td>${b[3] || 'Uncategorized'}</td><td>${b[4] || 'N/A'}</td><td>${available}</td><td>${status}</td><td>${action}</td></tr>`;
+            });
+        }
+
+        async function borrowBook(bookId) {
+            const res = await fetch('http://localhost:3000/api/borrow', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bookId: bookId, memberId: activeMemberId }) });
+            if(res.ok) { alert("Book issued successfully!"); loadBooks(); } else alert("Failed to issue book.");
+        }
+
+        async function loadMyBooks() {
+            const res = await fetch(`http://localhost:3000/api/member/loans/${activeMemberId}`);
+            const loans = await res.json();
+            const tbody = document.querySelector('#myLoansTable tbody'); tbody.innerHTML = '';
+            
+            if(loans.length === 0) tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 20px;">You have no active loans.</td></tr>`;
+            
+            loans.forEach(l => {
+                let dueDate = l[2].split('T')[0];
+                tbody.innerHTML += `<tr><td>#${l[0]}</td><td>${l[1]}</td><td>${dueDate}</td>
+                <td><button class="btn btn-small btn-red" onclick="returnBook(${l[0]}, 'member')">Return Book</button></td></tr>`;
+            });
+        }
+
+        // STAFF/LIBRARIAN: Manage Loans View
+        async function loadManageLoans() {
+            const res = await fetch('http://localhost:3000/api/loans/ISSUED');
+            const loans = await res.json();
+            const tbody = document.querySelector('#issuedTable tbody');
+            tbody.innerHTML = '';
+            
+            if(loans.length === 0) tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 20px;">No active loans in the system.</td></tr>`;
+
+            loans.forEach(l => {
+                let dueDate = l[4] ? l[4].split('T')[0] : 'N/A';
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight: 500;">#${l[0]}</td>
+                        <td>ID: ${l[1]}</td>
+                        <td>ID: ${l[2]}</td>
+                        <td>${dueDate}</td>
+                        <td><button class="btn btn-small btn-red" onclick="returnBook(${l[0]}, 'staff')">Process Return</button></td>
+                    </tr>`;
+            });
+        }
+
+        // UNIFIED RETURN FUNCTION (Applies Fines Automatically)
+        async function returnBook(loanId, context) {
+            if(!confirm("Process return for this book? Late fines will be calculated automatically.")) return;
+            
+            const res = await fetch('http://localhost:3000/api/return', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ loan_id: loanId }) });
+            const data = await res.json();
+            
+            if(data.success) {
+                if(data.fine > 0) alert(`Book Returned! NOTE: This was late. A fine of $${data.fine} has been recorded.`);
+                else alert("Book returned successfully on time!");
+                
+                if (context === 'member') loadMyBooks(); 
+                if (context === 'staff') loadManageLoans();
+            } else alert("Error processing return.");
+        }
+
+        async function saveNewBook() {
+            try {
+                const id = document.getElementById('newBookId').value;
+                const title = document.getElementById('newBookTitle').value;
+                const author_name = document.getElementById('newBookAuthor').value;
+                
+                // 🚀 NEW: Grab the Genre from the dropdown
+                const category_id = document.getElementById('newBookCategory').value; 
+                
+                const isbn = document.getElementById('newBookIsbn').value;
+                const copies = document.getElementById('newBookCopies').value;
+
+                // Make sure the user actually selected a Genre
+                if (id === '' || title === '' || author_name === '' || category_id === '' || isbn === '' || copies === '') {
+                    alert("Please fill out all fields, including selecting a Genre."); 
+                    return;
+                }
+
+                const response = await fetch('http://localhost:3000/api/books', {
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    // 🚀 NEW: Add category_id to the data being sent to the server
+                    body: JSON.stringify({ id, title, author_name, category_id, isbn, copies })
+                });
+                
+                if (response.ok) {
+                    alert("Book added successfully!");
+                    document.getElementById('newBookId').value = ''; 
+                    document.getElementById('newBookTitle').value = ''; 
+                    document.getElementById('newBookAuthor').value = '';
+                    document.getElementById('newBookCategory').value = ''; // Reset dropdown
+                    document.getElementById('newBookIsbn').value = ''; 
+                    document.getElementById('newBookCopies').value = '';
+                    loadBooks(); 
+                } else { 
+                    alert("Database Error: Check your Node.js terminal for the exact error message.");
+                }
+            } catch (err) { 
+                alert("Network Error."); 
+            }
+        }
+
+        async function loadAdminTable(endpoint, tableId, cols) {
+            const res = await fetch('http://localhost:3000' + endpoint); const data = await res.json();
+            const tbody = document.querySelector(`#${tableId} tbody`); tbody.innerHTML = '';
+            data.forEach(row => { let html = '<tr>'; cols.forEach(c => html += `<td>${row[c]}</td>`); html += '</tr>'; tbody.innerHTML += html; });
+        }
+
+        // Custom function to load members and add the Delete button for Admins
+        async function loadMembers() {
+            const res = await fetch('http://localhost:3000/api/members');
+            const members = await res.json();
+            const tbody = document.querySelector('#membersTable tbody');
+            tbody.innerHTML = '';
+            
+            members.forEach(m => {
+                let actionBtn = currentRole === 'admin' 
+                    ? `<button class="btn btn-small btn-red" onclick="deleteMember(${m[0]})"><i class="fas fa-trash"></i> Delete</button>` 
+                    : `<span style="color:var(--text-muted); font-size:12px;">Protected</span>`;
+                
+                // Assuming columns: 0:ID, 1:First, 2:Last, 3:Email, 6:Status
+                let statusBadge = m[6] === 'ACTIVE' ? `<span class="badge badge-green">ACTIVE</span>` : `<span class="badge badge-red">${m[6]}</span>`;
+                
+                tbody.innerHTML += `<tr><td>#${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td>${statusBadge}</td><td>${actionBtn}</td></tr>`;
+            });
+        }
+
+        // Send Delete Book Request
+        async function deleteBook(id) {
+            if(!confirm("⚠️ WARNING: Are you sure you want to permanently delete this book from the catalog?")) return;
+            
+            const res = await fetch(`http://localhost:3000/api/books/${id}`, { method: 'DELETE' });
+            if(res.ok) { 
+                alert("Book deleted successfully."); 
+                loadBooks(); 
+            } else {
+                alert("❌ Cannot delete this book. It is currently checked out by a member or has history tied to it in the database.");
+            }
+        }
+
+        // Send Delete Member Request
+        async function deleteMember(id) {
+            if(!confirm("⚠️ WARNING: Are you sure you want to permanently delete this member?")) return;
+            
+            const res = await fetch(`http://localhost:3000/api/members/${id}`, { method: 'DELETE' });
+            if(res.ok) { 
+                alert("Member deleted successfully."); 
+                loadMembers(); 
+            } else {
+                alert("❌ Cannot delete this member. They currently have active loans or unpaid fines on their account.");
+            }
+        }
+        
+        // --- LIVE SEARCH FUNCTION ---
+        function filterBooks() {
+            // Get the value typed into the search bar and convert to lowercase
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            
+            // Grab all the rows inside the books table
+            const rows = document.querySelectorAll('#booksTable tbody tr');
+            
+            // Loop through every single row
+            rows.forEach(row => {
+                // Get the text from the Title (cell 1), Author (cell 2), and ISBN (cell 3)
+                const title = row.cells[1].innerText.toLowerCase();
+                const author = row.cells[2].innerText.toLowerCase();
+                const isbn = row.cells[3].innerText.toLowerCase();
+                
+                // If the search input matches ANY of those columns, show the row. Otherwise, hide it.
+                if (title.includes(input) || author.includes(input) || isbn.includes(input)) {
+                    row.style.display = ''; // Show
+                } else {
+                    row.style.display = 'none'; // Hide
+                }
+            });
+        }
+
+        async function loadCategories() {
+            const res = await fetch('http://localhost:3000/api/categories');
+            const categories = await res.json();
+            const select = document.getElementById('newBookCategory');
+            select.innerHTML = '<option value="">Select a Genre...</option>';
+            categories.forEach(c => select.innerHTML += `<option value="${c[0]}">${c[1]}</option>`);
+        }
+        async function reserveBook(bookId) {
+            if(!confirm("This book is out of stock. Would you like to place a reservation hold on it?")) return;
+            
+            const res = await fetch('http://localhost:3000/api/reserve', { 
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'}, 
+                body: JSON.stringify({ bookId: bookId, memberId: activeMemberId }) 
+            });
+            if(res.ok) { 
+                alert("🎉 Reservation placed successfully! We will notify you when it is returned."); 
+            } else { 
+                alert("Failed to place reservation."); 
+            }
+        }
+
+        // --- ADD STOCK FUNCTION ---
+        async function addStock(id) {
+            // Ask the admin how many copies they are adding
+            const amount = prompt("How many new copies are you adding to the library's inventory?");
+            
+            // If they click 'Cancel' or leave it blank, do nothing
+            if (amount === null || amount.trim() === "") return; 
+            
+            const addedCopies = parseInt(amount);
+
+            // Validate that it's a real, positive number
+            if (isNaN(addedCopies) || addedCopies <= 0) {
+                alert("❌ Please enter a valid positive number.");
+                return;
+            }
+
+            // Send the request to the backend
+            const res = await fetch(`http://localhost:3000/api/books/${id}/add-copies`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ copies: addedCopies })
+            });
+
+            if (res.ok) {
+                alert(`✅ Successfully added ${addedCopies} new copies to the catalog!`);
+                loadBooks(); // Refresh the table to show the new numbers
+            } else {
+                alert("Failed to update inventory stock.");
+            }
+        }
+
+    </script>
+</body>
+</html>
